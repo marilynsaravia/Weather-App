@@ -1,37 +1,152 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { convertTemp, getUnitSymbol } from '../utils/temperature';
 
-const Forecast = ({ forecastData }) => {
-    const today = new Date(); // Obtiene la fecha actual.
+const Forecast = ({ forecastData, unit = 'metric', theme = 'dark' }) => {
+  const scrollRef = useRef(null);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-    const filteredData = Object.entries(forecastData) // Filtra los datos para mostrar solo las predicciones a partir del día de hoy.
-        .filter(([dateTime]) => { // Se utiliza .filter para seleccionar solo las entradas con fecha y hora iguales o posteriores a hoy.
-            const forecastDate = new Date(dateTime); // Convierte la fecha del pronóstico a un objeto Date.
-            return forecastDate >= today; // Solo mantiene los pronósticos desde hoy en adelante.
-        });
+  const isLight = theme === 'light';
+  const symbol = getUnitSymbol(unit);
 
-    return (
-        <div className="col-span-1 row-span-1 md:col-span-5 bg-primary-pink text-white rounded-xl shadow-lg p-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
-                {filteredData.length > 0 ? (
-                    filteredData.map(([date, data], index) => ( // Recorre cada entrada de datos filtrados.
-                        <div key={index} className="w-full h-auto flex flex-col justify-center items-center bg-slate-50/20 rounded-xl p-2 text-center">
-                            <p className="text-xl capitalize">{new Date(date).toLocaleDateString('es-ES', { weekday: 'long' })}</p> {/* Muestra el día de la semana en español. */}
-                            <div className="relative">
-                                <img 
-                                    src={`https://openweathermap.org/img/wn/${data.icon}@2x.png`} 
-                                    alt={data.description} 
-                                />
-                            </div>
-                            <p className="text-3xl font-bold">{data.temp.toFixed()}°C</p>
-                            <p className="text-xl">{data.description}</p>
-                        </div>
-                    ))
-                ) : (
-                    <p>No hay datos disponibles.</p>
-                )}
+  const filteredData = Object.entries(forecastData || {}).filter(([dateTime]) => {
+    const forecastDate = new Date(dateTime);
+    return forecastDate >= today;
+  });
+
+  const formatDayLabel = (dateString) => {
+    const date = new Date(dateString);
+    const isToday =
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear();
+
+    if (isToday) return 'Today';
+    return date.toLocaleDateString('en-US', { weekday: 'short' });
+  };
+
+  const handleScroll = (direction) => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({
+      left: direction === 'left' ? -240 : 240,
+      behavior: 'smooth',
+    });
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      handleScroll('left');
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      handleScroll('right');
+    }
+  };
+
+  return (
+    <div
+      className={`w-full rounded-3xl p-6 shadow-lg border transition-colors duration-200 ${
+        isLight
+          ? 'bg-white border-zinc-200/90 text-zinc-900'
+          : 'bg-[#161618] border-zinc-800/80 text-white'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <h2
+          className={`text-xl font-semibold tracking-tight ${
+            isLight ? 'text-zinc-900' : 'text-white'
+          }`}
+        >
+          5 Day Forecast
+        </h2>
+
+        {filteredData.length > 0 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleScroll('left')}
+              aria-label="Scroll forecast left"
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer border ${
+                isLight
+                  ? 'bg-[#f2f3f6] border-zinc-200/80 hover:border-zinc-300 text-zinc-700 hover:text-zinc-900'
+                  : 'bg-[#222225] border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white'
+              }`}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => handleScroll('right')}
+              aria-label="Scroll forecast right"
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer border ${
+                isLight
+                  ? 'bg-[#f2f3f6] border-zinc-200/80 hover:border-zinc-300 text-zinc-700 hover:text-zinc-900'
+                  : 'bg-[#222225] border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white'
+              }`}
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+
+     
+      {filteredData.length > 0 ? (
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          className={`flex items-stretch gap-4 overflow-x-auto scroll-smooth rounded-2xl focus:outline-none focus:ring-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+            isLight ? 'focus:ring-zinc-300' : 'focus:ring-zinc-700'
+          }`}
+        >
+          {filteredData.map(([date, data], index) => (
+            <div
+              key={index}
+              className={`flex-1 min-w-[112px] sm:min-w-[122px] shrink-0 flex flex-col items-center justify-between transition-colors rounded-3xl py-5 px-3 text-center border ${
+                isLight
+                  ? 'bg-[#f2f3f6] border-zinc-200/80 hover:border-zinc-300'
+                  : 'bg-[#222225] border-zinc-800/60 hover:border-zinc-700'
+              }`}
+            >
+              <p
+                className={`text-sm font-medium ${
+                  isLight ? 'text-zinc-700' : 'text-zinc-300'
+                }`}
+              >
+                {formatDayLabel(date)}
+              </p>
+
+              <div
+                className={`w-14 h-[1px] my-3 bg-gradient-to-r from-transparent to-transparent ${
+                  isLight ? 'via-zinc-300' : 'via-zinc-500/60'
+                }`}
+              />
+
+              <div className="my-2 flex items-center justify-center">
+                <img
+                  className="w-14 h-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
+                  src={`https://openweathermap.org/img/wn/${data.icon}@2x.png`}
+                  alt={data.description}
+                />
+              </div>
+
+              <p
+                className={`text-xl font-semibold mt-2 ${
+                  isLight ? 'text-zinc-900' : 'text-white'
+                }`}
+              >
+                {convertTemp(data.temp, unit)}
+                {symbol}
+              </p>
             </div>
+          ))}
         </div>
-    );
+      ) : (
+        <p className="text-sm text-zinc-500">No forecast data available.</p>
+      )}
+    </div>
+  );
 };
 
 export default Forecast;

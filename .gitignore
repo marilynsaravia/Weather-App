@@ -16,3 +16,9 @@ Thumbs.db
 
 # Environment files
 .env
+.env.*
+!.env.example
+
+# Editor directories
+.vscode/
+.idea/
