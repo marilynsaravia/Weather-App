@@ -7,7 +7,8 @@ Una aplicación de clima que muestra las condiciones actuales y el pronóstico p
 Weather App es una aplicación simple que utiliza la API de [OpenWeather](https://openweathermap.org/) para mostrar el clima actual y el pronóstico para los próximos días en cualquier ubicación. La aplicación está desarrollada con React y utiliza [Axios](https://axios-http.com/es/docs/intro) para manejar las solicitudes HTTP a la API.
 
 # Captura de pantalla
-![Pink 3D Mockups Sales Pitch Sales Presentation](https://github.com/user-attachments/assets/56735034-30e1-40ab-b990-2ef510cc9063)
+<img width="1920" height="1246" alt="image" src="https://github.com/user-attachments/assets/05f8b556-0caf-46f9-a1aa-f5e3645b1db2" />
+
 
 # Demo 
 Haz click en el siguiente enlace: [Weather App](https://weather-app-dvem.onrender.com/)
