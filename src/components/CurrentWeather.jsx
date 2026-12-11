@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { convertTemp, getUnitSymbol } from '../utils/temperature';
+import { WeatherIcon } from '../utils/weatherIcons';
 
 const CurrentWeather = ({
   weatherData,
@@ -173,11 +174,14 @@ const CurrentWeather = ({
           </p>
 
           <div className="mt-4 flex items-center justify-center sm:justify-start sm:pl-6">
-            <img
-              src={`https://openweathermap.org/img/wn/${icon}@4x.png`}
+            <div className="mt-4 flex items-center justify-center sm:justify-start sm:pl-6">
+            <WeatherIcon
+              iconCode={icon}
+              conditionId={weatherData.weather[0]?.id}
               alt={description || 'Weather icon'}
-              className="w-28 h-28 sm:w-32 sm:h-32 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.25)]"
+              className="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-[0_12px_16px_rgba(0,0,0,0.25)]"
             />
+          </div>
           </div>
         </div>
 

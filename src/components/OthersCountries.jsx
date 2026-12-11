@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Axios from 'axios';
 import { convertTemp, getUnitSymbol } from '../utils/temperature';
+import { WeatherIcon } from '../utils/weatherIcons';
 
 const FEATURED_CITIES = [
   { query: 'London,GB', label: 'London', country: 'GB' },
-  { query: 'Tokyo,JP', label: 'Tokyo', country: 'JP' },
-  { query: 'La Paz,BO', label: 'La Paz', country: 'BO' },
+  { query: 'Cochabamba,BO', label: 'Cochabamba', country: 'BO' },
+  { query: 'Brisbane,AU', label: 'Brisbane', country: 'AU' },
 ];
 
 const OthersCountries = ({ unit = 'metric', onSelectCity, theme = 'dark' }) => {
@@ -39,6 +40,7 @@ const OthersCountries = ({ unit = 'metric', onSelectCity, theme = 'dark' }) => {
               country: res.data.sys?.country || city.country,
               temp: res.data.main?.temp,
               icon: res.data.weather?.[0]?.icon,
+              conditionId: res.data.weather?.[0]?.id,
               description: res.data.weather?.[0]?.description || 'Weather',
               mainCondition: res.data.weather?.[0]?.main || '',
             }))
@@ -121,10 +123,11 @@ const OthersCountries = ({ unit = 'metric', onSelectCity, theme = 'dark' }) => {
               {/* Ciudad y condición */}
               <div className="flex items-center gap-3 min-w-0">
                 {city.icon && (
-                  <img
-                    src={`https://openweathermap.org/img/wn/${city.icon}@2x.png`}
+                  <WeatherIcon
+                    iconCode={city.icon}
+                    conditionId={city.conditionId}
                     alt={city.description}
-                    className="w-10 h-10 object-contain shrink-0"
+                    className="w-10 h-10 shrink-0"
                   />
                 )}
                 <div className="min-w-0">

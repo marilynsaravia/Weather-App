@@ -1,5 +1,7 @@
 import React, { useRef } from 'react';
 import { convertTemp, getUnitSymbol } from '../utils/temperature';
+import { WeatherIcon } from '../utils/weatherIcons';
+
 
 const Forecast = ({ forecastData, unit = 'metric', theme = 'dark' }) => {
   const scrollRef = useRef(null);
@@ -124,10 +126,11 @@ const Forecast = ({ forecastData, unit = 'metric', theme = 'dark' }) => {
               />
 
               <div className="my-2 flex items-center justify-center">
-                <img
-                  className="w-14 h-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
-                  src={`https://openweathermap.org/img/wn/${data.icon}@2x.png`}
-                  alt={data.description}
+                <WeatherIcon
+                  iconCode={data.icon}
+                  conditionId={data.id}
+                  alt={data.description || 'Weather icon'}
+                  className="w-14 h-14 drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
                 />
               </div>
 
